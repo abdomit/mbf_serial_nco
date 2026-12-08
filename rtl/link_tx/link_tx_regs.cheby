@@ -1,0 +1,59 @@
+memory-map:
+  bus: wb-32-be
+  name: link_tx_regs
+  description: >
+    mbf_serial_nco transmitter register map (status + error injection).
+    The transmitter is a self-contained always-on datapath child, so the old
+    CTRL (auto_loop), BAUD and FRAME_TX_CNT registers were removed: it always
+    auto-loops and uses a fixed on-chip baud divider (0x10000).
+  size: 0x40
+  x-hdl:
+    busgroup: true
+    bus-error: true
+  children:
+    - reg:
+        name: STATUS
+        description: Transmitter status
+        width: 32
+        access: ro
+        children:
+          - field:
+              name: tx_busy
+              description: >
+                Streaming started latch (1 once the always-on transmitter has begun
+                sending the link payload; stays 1 until reset)
+              range: 0
+    - reg:
+        name: ERR_CTRL
+        description: Error-injection control
+        width: 32
+        access: rw
+        children:
+          - field:
+              name: en
+              description: Enable the injector
+              range: 0
+          - field:
+              name: class
+              description: 0=bit-flip, 1=framing
+              range: 1
+          - field:
+              name: style
+              description: 0=single-shot, 1=continuous
+              range: 2
+          - field:
+              name: trigger
+              description: Write 1 to arm a single-shot (pulse)
+              range: 3
+              x-hdl:
+                type: autoclear
+    - reg:
+        name: ERR_RATE
+        description: Continuous-mode corruption probability p/2^32 (bits[31:0])
+        width: 32
+        access: rw
+    - reg:
+        name: ERR_STAT
+        description: Error-injection status (bit31 done sticky, bits[23:0] count)
+        width: 32
+        access: ro

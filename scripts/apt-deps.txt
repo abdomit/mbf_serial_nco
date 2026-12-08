@@ -1,0 +1,43 @@
+# apt-deps.txt
+# System packages required for the mbf_serial_nco headless build.
+#
+# These replace the non-root workarounds (manual .deb extraction of make and
+# the X11 libs, plus the LD_LIBRARY_PATH export). Installing them system-wide
+# lets the build rely on the normal system loader path.
+#
+# Install as root:
+#   sudo apt-get update
+#   sudo apt-get install -y $(grep -v '^#' scripts/apt-deps.txt)
+#
+# Tested against Ubuntu 24.04 (noble) + Vivado 2024.2.
+
+# ---- Build tool -----------------------------------------------------------
+make
+
+# ---- X11 core chain (required) -------------------------------------------
+# libX11.so.6 and its transitive deps. apt auto-pulls libx11-data, libxcb1,
+# libxau6, libxdmcp6 and libmd0, but DOES NOT pull libbsd0 - Vivado's loader
+# demands it explicitly when opening libX11.so.6.
+libx11-6
+libxcb1
+libxcb-xkb1
+libxcb-shm0
+libxau6
+libxdmcp6
+libbsd0
+
+# ---- X11 extension libs (recommended) -------------------------------------
+# Loaded by Vivado's base feature via libtk8.6 / libxv_commonx11.
+libxext6
+libxrender1
+libxtst6
+libxi6
+libxfixes3
+libice6
+libxcb-render0
+libxcb-shape0
+libxcb-xfixes0
+
+# ---- Not required ---------------------------------------------------------
+# libx265-199 and libnuma1 showed up in an earlier dependency scan as a
+# seeding artifact, but are NOT needed for Vivado. Do not install them.

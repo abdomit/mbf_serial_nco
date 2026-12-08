@@ -1,0 +1,139 @@
+memory-map:
+  bus: wb-32-be
+  name: ad9744_stream_gen_regs
+  description: AD9744 free-running sine stream generator (frequency / amplitude / DC offset) + phase-increment statistics
+  size: 0x80
+  x-hdl:
+    busgroup: true
+    bus-error: true
+  children:
+    - reg:
+        name: FREQ
+        description: Sine phase increment (2^32 = one cycle); host-computed from Hz
+        width: 32
+        access: rw
+    - reg:
+        name: AMPL_LO
+        description: Sine amplitude[31:0] (48-bit signed, bit47=sign) - CORDIC x0 seed (amplitude/K)
+        width: 32
+        access: rw
+    - reg:
+        name: AMPL_HI
+        description: Sine amplitude[47:32] (48-bit signed, bit47=sign)
+        width: 32
+        access: rw
+    - reg:
+        name: DC_LO
+        description: Sine DC offset[31:0] (48-bit signed, bit47=sign)
+        width: 32
+        access: rw
+    - reg:
+        name: DC_HI
+        description: Sine DC offset[47:32] (48-bit signed, bit47=sign)
+        width: 32
+        access: rw
+    - reg:
+        name: RST
+        description: Write 1 to reset the stream-generator datapath (the dac_clk domain)
+        width: 32
+        access: rw
+        children:
+          - field:
+              name: rst
+              description: Reset the dac_clk-domain generator datapath (phase, emission, CORDIC pending) (pulse)
+              range: 0
+              x-hdl:
+                type: autoclear
+    - reg:
+        name: FREQ_SEL
+        description: Select the sine frequency source (0 = legacy FREQ phase increment, 1 = external 48-bit freq_ext_i)
+        width: 32
+        access: rw
+        children:
+          - field:
+              name: sel
+              description: 0 = legacy FREQ register phase increment; 1 = external 48-bit freq_ext_i (linear, 0..0xFFFFFFFFFFFF -> 0..FREQ_RF Hz, config.yml freq_rf)
+              range: 0
+              preset: 0x1
+    - reg:
+        name: OFFSET_LO
+        description: Frequency offset addend[31:0] (unsigned 48-bit, combined with OFFSET_HI); added to the external freq_ext_i code when FREQ_SEL=1
+        width: 32
+        access: rw
+    - reg:
+        name: OFFSET_HI
+        description: Frequency offset addend[47:32] (unsigned 48-bit; only the low 16 bits are used, combined with OFFSET_LO)
+        width: 32
+        access: rw
+    - reg:
+        name: PHASE_RST
+        description: Write 1 to clear the phase-increment statistics window (count/min/max/sum/sum-of-squares) and restart it
+        width: 32
+        access: rw
+        children:
+          - field:
+              name: rst
+              description: Reset (clear) the phase-increment statistics window (pulse)
+              range: 0
+              x-hdl:
+                type: autoclear
+    - reg:
+        name: PHASE_CNT
+        description: dac_clk cycles in the last completed statistics window (= sample count, ~10 Hz window)
+        width: 32
+        access: ro
+    - reg:
+        name: PHASE_MIN_LO
+        description: Last-window min phase increment[31:0] (unsigned 48-bit)
+        width: 32
+        access: ro
+    - reg:
+        name: PHASE_MIN_HI
+        description: Last-window min phase increment[47:32] (unsigned 48-bit)
+        width: 32
+        access: ro
+    - reg:
+        name: PHASE_MAX_LO
+        description: Last-window max phase increment[31:0] (unsigned 48-bit)
+        width: 32
+        access: ro
+    - reg:
+        name: PHASE_MAX_HI
+        description: Last-window max phase increment[47:32] (unsigned 48-bit)
+        width: 32
+        access: ro
+    - reg:
+        name: PHASE_SUM_LO
+        description: Last-window sum of phase increments[31:0] (unsigned 96-bit accumulator)
+        width: 32
+        access: ro
+    - reg:
+        name: PHASE_SUM_MID
+        description: Last-window sum of phase increments[63:32] (unsigned 96-bit accumulator)
+        width: 32
+        access: ro
+    - reg:
+        name: PHASE_SUM_HI
+        description: Last-window sum of phase increments[95:64] (unsigned 96-bit accumulator)
+        width: 32
+        access: ro
+    - reg:
+        name: PHASE_SUMSQ_LO
+        description: Last-window sum of squares[31:0] (unsigned 128-bit accumulator)
+        width: 32
+        access: ro
+    - reg:
+        name: PHASE_SUMSQ_MID
+        description: Last-window sum of squares[63:32] (unsigned 128-bit accumulator)
+        width: 32
+        access: ro
+    - reg:
+        name: PHASE_SUMSQ_HI
+        description: Last-window sum of squares[95:64] (unsigned 128-bit accumulator)
+        width: 32
+        access: ro
+    - reg:
+        name: PHASE_SUMSQ_VHI
+        description: Last-window sum of squares[127:96] (unsigned 128-bit accumulator)
+        width: 32
+        access: ro

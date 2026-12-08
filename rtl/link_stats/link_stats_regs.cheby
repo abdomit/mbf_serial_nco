@@ -1,0 +1,153 @@
+memory-map:
+  bus: wb-32-be
+  name: link_stats_regs
+  description: mbf_serial_nco received-data statistics (data rate + avg/min/max/std, per-second and cumulative)
+  size: 0x80
+  x-hdl:
+    busgroup: true
+    bus-error: true
+  children:
+    - reg:
+        name: RST
+        description: Write 1 to reset the cumulative statistics (pulse)
+        width: 32
+        access: rw
+        children:
+          - field:
+              name: rst
+              description: Reset CNT_CUM / MIN_CUM / MAX_CUM / SUM_CUM / SUMSQ_CUM (pulse)
+              range: 0
+              x-hdl:
+                type: autoclear
+    - reg:
+        name: CNT_1S
+        description: Frames (samples) in the last completed 1-second window = data rate (frames/s)
+        width: 32
+        access: ro
+    - reg:
+        name: MIN_1S_LO
+        description: Last-second min[31:0] (signed 48-bit value sign-extended to 64 bits)
+        width: 32
+        access: ro
+    - reg:
+        name: MIN_1S_HI
+        description: Last-second min[63:32] (sign-extension of the 48-bit signed value)
+        width: 32
+        access: ro
+    - reg:
+        name: MAX_1S_LO
+        description: Last-second max[31:0] (signed 48-bit value sign-extended to 64 bits)
+        width: 32
+        access: ro
+    - reg:
+        name: MAX_1S_HI
+        description: Last-second max[63:32] (sign-extension of the 48-bit signed value)
+        width: 32
+        access: ro
+    - reg:
+        name: SUM_1S_LO
+        description: Last-second sum[31:0] (signed 96-bit accumulator)
+        width: 32
+        access: ro
+    - reg:
+        name: SUM_1S_MID
+        description: Last-second sum[63:32] (signed 96-bit accumulator)
+        width: 32
+        access: ro
+    - reg:
+        name: SUM_1S_HI
+        description: Last-second sum[95:64] (signed 96-bit accumulator)
+        width: 32
+        access: ro
+    - reg:
+        name: SUMSQ_1S_LO
+        description: Last-second sum of squares[31:0] (unsigned 128-bit accumulator)
+        width: 32
+        access: ro
+    - reg:
+        name: SUMSQ_1S_MID
+        description: Last-second sum of squares[63:32] (unsigned 128-bit accumulator)
+        width: 32
+        access: ro
+    - reg:
+        name: SUMSQ_1S_HI
+        description: Last-second sum of squares[95:64] (unsigned 128-bit accumulator)
+        width: 32
+        access: ro
+    - reg:
+        name: SUMSQ_1S_VHI
+        description: Last-second sum of squares[127:96] (unsigned 128-bit accumulator)
+        width: 32
+        access: ro
+    - reg:
+        name: CNT_CUM
+        description: Cumulative frames (samples) since reset
+        width: 32
+        access: ro
+    - reg:
+        name: MIN_CUM_LO
+        description: Cumulative min[31:0] (signed 48-bit value sign-extended to 64 bits)
+        width: 32
+        access: ro
+    - reg:
+        name: MIN_CUM_HI
+        description: Cumulative min[63:32] (sign-extension of the 48-bit signed value)
+        width: 32
+        access: ro
+    - reg:
+        name: MAX_CUM_LO
+        description: Cumulative max[31:0] (signed 48-bit value sign-extended to 64 bits)
+        width: 32
+        access: ro
+    - reg:
+        name: MAX_CUM_HI
+        description: Cumulative max[63:32] (sign-extension of the 48-bit signed value)
+        width: 32
+        access: ro
+    - reg:
+        name: SUM_CUM_LO
+        description: Cumulative sum[31:0] (signed 96-bit accumulator)
+        width: 32
+        access: ro
+    - reg:
+        name: SUM_CUM_MID
+        description: Cumulative sum[63:32] (signed 96-bit accumulator)
+        width: 32
+        access: ro
+    - reg:
+        name: SUM_CUM_HI
+        description: Cumulative sum[95:64] (signed 96-bit accumulator)
+        width: 32
+        access: ro
+    - reg:
+        name: SUMSQ_CUM_LO
+        description: Cumulative sum of squares[31:0] (unsigned 128-bit accumulator)
+        width: 32
+        access: ro
+    - reg:
+        name: SUMSQ_CUM_MID
+        description: Cumulative sum of squares[63:32] (unsigned 128-bit accumulator)
+        width: 32
+        access: ro
+    - reg:
+        name: SUMSQ_CUM_HI
+        description: Cumulative sum of squares[95:64] (unsigned 128-bit accumulator)
+        width: 32
+        access: ro
+    - reg:
+        name: SUMSQ_CUM_VHI
+        description: Cumulative sum of squares[127:96] (unsigned 128-bit accumulator)
+        width: 32
+        access: ro
+    - reg:
+        name: SNAP
+        description: Write 1 to latch an atomic snapshot of the cumulative statistics (pulse)
+        width: 32
+        access: rw
+        children:
+          - field:
+              name: snap
+              description: Latch CNT_CUM / MIN_CUM / MAX_CUM / SUM_CUM / SUMSQ_CUM into their registers (pulse)
+              range: 0
+              x-hdl:
+                type: autoclear

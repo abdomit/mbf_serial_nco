@@ -1,0 +1,6 @@
+[submodule "ip-cores/general-cores"]
+	path = ip-cores/general-cores
+	url = https://gitlab.com/ohwr/project/general-cores.git
+[submodule "ip-cores/colibri"]
+	path = ip-cores/colibri
+	url = https://gitlab.cern.ch/colibri/colibri.git

@@ -1,0 +1,31 @@
+# 99-mbf_serial_nco.rules — stable device nodes + access for the KC705 mbf_serial_nco rig.
+# (In use on the Raspberry Pi that owns the USB cable to the FPGA.)
+#
+# Devices:
+#   * CP2103 register UART  (Silicon Labs USB-UART, 10c4:ea60) -> /dev/mbf_serial_nco_uart
+#   * FT2232H JTAG          (FTDI, 0403:6010) -> /dev/mbf_serial_nco_jtag (+ plugdev access)
+#
+# The symlink names below are the contract that the systemd units and regio_lib
+# rely on:
+#   software/target/systemd/regio_server.service      --uart /dev/mbf_serial_nco_uart ...
+#   software/target/systemd/fpga_prog_server.service  (openFPGALoader matches the USB
+#       device directly, so for the JTAG node only the MODE/GROUP/TAG matter — the
+#       symlink itself is cosmetic/useful for locating the device).
+#
+# Verify against the real Pi before relying on the IDs (run as root):
+#   lsusb                                # confirm 10c4:ea60 and 0403:6010 are present
+#   udevadm info -a -n /dev/ttyUSBx      # inspect the match attributes of the UART
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
+#   ls -l /dev/mbf_serial_nco_uart /dev/mbf_serial_nco_jtag
+#
+# (Confirmed on the target Pi: exactly one 10c4:ea60 CP210x device and one
+#  0403:6010 FT2232H, so the vendor:product match below is unambiguous.  If a
+#  second CP210x ever appears, add an ATTRS{serial}=="..." match to disambiguate.)
+
+# 1. CP2103 register UART -> /dev/mbf_serial_nco_uart
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", \
+    SYMLINK+="mbf_serial_nco_uart", MODE="0660", GROUP="plugdev", TAG+="systemd"
+
+# 2. FT2232H JTAG -> /dev/mbf_serial_nco_jtag + plugdev access for openFPGALoader
+SUBSYSTEM=="usb", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6010", \
+    SYMLINK+="mbf_serial_nco_jtag", MODE="0660", GROUP="plugdev", TAG+="uaccess"

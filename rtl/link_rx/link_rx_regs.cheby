@@ -1,0 +1,74 @@
+memory-map:
+  bus: wb-32-be
+  name: link_rx_regs
+  description: mbf_serial_nco receiver register map (status + statistics + baud)
+  size: 0x40
+  x-hdl:
+    busgroup: true
+    bus-error: true
+  children:
+    - reg:
+        name: STATUS
+        description: Receiver status
+        width: 32
+        access: ro
+        children:
+          - field:
+              name: rx_lock
+              description: Receiver locked onto the link (SFD seen)
+              range: 0
+          - field:
+              name: frame_ok
+              description: Last frame CRC-valid
+              range: 1
+          - field:
+              name: crc_err
+              description: Last frame had a CRC error
+              range: 2
+          - field:
+              name: frame_err
+              description: Last frame had a framing error
+              range: 3
+    - reg:
+        name: BAUD
+        description: Receiver UART baud-rate divider (bits[16:0]); preset 2^16 (max)
+        width: 32
+        access: rw
+        preset: 0x00010000
+    - reg:
+        name: FRAME_RX_CNT
+        description: Frames received (completed frames, incl. CRC- / framing-error ones)
+        width: 32
+        access: ro
+    - reg:
+        name: CRC_ERR_CNT
+        description: Frames received with a CRC error
+        width: 32
+        access: ro
+    - reg:
+        name: FRAME_ERR_CNT
+        description: Frames received with a framing error
+        width: 32
+        access: ro
+    - reg:
+        name: RX_SEQ
+        description: Sequence number of the last CRC-valid frame
+        width: 32
+        access: ro
+    - reg:
+        name: LOST_CNT
+        description: Cumulative frames lost (forward sequence gap)
+        width: 32
+        access: ro
+    - reg:
+        name: STAT_RST
+        description: Write 1 to reset the RX statistics counters (pulse)
+        width: 32
+        access: rw
+        children:
+          - field:
+              name: rst
+              description: Reset FRAME_RX_CNT / CRC_ERR_CNT / FRAME_ERR_CNT / RX_SEQ / LOST_CNT (pulse)
+              range: 0
+              x-hdl:
+                type: autoclear

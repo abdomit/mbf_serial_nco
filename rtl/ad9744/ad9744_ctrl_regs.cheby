@@ -1,0 +1,119 @@
+memory-map:
+  bus: wb-32-be
+  name: ad9744_ctrl_regs
+  description: AD9744 DAC controller (stream data-rate/mean stats + ADF4351 SPI + DAC-clock frequency)
+  size: 0x40
+  x-hdl:
+    busgroup: true
+    bus-error: true
+  children:
+    - reg:
+        name: RATE
+        description: Stream samples in the last completed 1-second window = data rate (samples/s)
+        width: 32
+        access: ro
+    - reg:
+        name: CNT
+        description: Number of samples in the last completed ~10 Hz window (latched at each window boundary)
+        width: 32
+        access: ro
+    - reg:
+        name: SUM_LO
+        description: Sample sum[31:0] in the last completed ~10 Hz window (96-bit signed, latched at each window boundary)
+        width: 32
+        access: ro
+    - reg:
+        name: SUM_MID
+        description: Sample sum[63:32] in the last completed ~10 Hz window (96-bit signed, latched at each window boundary)
+        width: 32
+        access: ro
+    - reg:
+        name: SUM_HI
+        description: Sample sum[95:64] in the last completed ~10 Hz window (96-bit signed, latched at each window boundary)
+        width: 32
+        access: ro
+    - reg:
+        name: RST
+        description: Write 1 to reset the ~10 Hz statistics window (CNT/SUM/MIN/MAX/RATE) and restart it (pulse)
+        width: 32
+        access: rw
+        children:
+          - field:
+              name: rst
+              description: Reset (clear) the ~10 Hz statistics window (pulse)
+              range: 0
+              x-hdl:
+                type: autoclear
+    - reg:
+        name: SPI_DATA
+        description: ADF4351 32-bit register word to transmit (register address in the low bits)
+        width: 32
+        access: rw
+    - reg:
+        name: SPI_GO
+        description: Write 1 to start the ADF4351 SPI transaction (pulse)
+        width: 32
+        access: rw
+        children:
+          - field:
+              name: go
+              description: Shift SPI_DATA out MSB-first over the ADF4351 3-wire SPI (pulse)
+              range: 0
+              x-hdl:
+                type: autoclear
+    - reg:
+        name: DAC_CLK_FREQ
+        description: Measured dac_clk (ADF4351 REFCLK) frequency in Hz, vs sys_clk
+        width: 32
+        access: ro
+    - reg:
+        name: STATUS
+        description: AD9744 controller status
+        width: 32
+        access: ro
+        children:
+          - field:
+              name: stream_active
+              description: The source data stream is currently active (a sample is being produced)
+              range: 0
+          - field:
+              name: spi_busy
+              description: An ADF4351 SPI transaction is in progress
+              range: 1
+    - reg:
+        name: DAC_CLK_DELAY
+        description: IDELAY tap count (0..31, ~78 ps/tap) for the recovered dac_clk clock input, used to align the DB output launch phase to the AD9744 CLK for source-synchronous timing
+        width: 32
+        access: rw
+    - reg:
+        name: DAC_CLK_DELAY_LD
+        description: Write 1 to load DAC_CLK_DELAY into the dac_clk IDELAYE2 (pulse)
+        width: 32
+        access: rw
+        children:
+          - field:
+              name: ld
+              description: Load the DAC_CLK_DELAY tap into the dac_clk IDELAYE2 (pulse)
+              range: 0
+              x-hdl:
+                type: autoclear
+    - reg:
+        name: DAC_DATA_EDGE
+        description: Select the dac_clk edge on which the AD9744 DB data bus is launched (0=rising, 1=falling; a half-period shift)
+        width: 32
+        access: rw
+        children:
+          - field:
+              name: sel
+              description: 0=launch DB on the rising dac_clk edge, 1=launch on the falling edge (half-period offset)
+              range: 0
+    - reg:
+        name: MIN
+        description: Minimum 14-bit DAC word in the last completed ~10 Hz window (signed, sign-extended to 32 bits)
+        width: 32
+        access: ro
+    - reg:
+        name: MAX
+        description: Maximum 14-bit DAC word in the last completed ~10 Hz window (signed, sign-extended to 32 bits)
+        width: 32
+        access: ro

@@ -1,0 +1,35 @@
+# ADF4351 PLL configuration for the AD9744-FMC-EBZ DAC mezzanine.
+#
+# This file holds the six 32-bit register words (R0..R5) exactly as they are
+# shifted out MSB-first over the FPGA's ADF4351 SPI (SPI_DATA / SPI_GO in the
+# ad9744_ctrl_regs map).  The register address is encoded in the low 3 bits of
+# each word (R0 ends 0b000, R5 ends 0b101), so the words below are complete.
+#
+# The tool programs the device in the datasheet order R5 -> R4 -> R3 -> R2 -> R1 -> R0.
+#
+# The values below are the default for a 210 MHz DAC clock from a 10 MHz
+# reference (RF divider 16 -> VCO 3.36 GHz, fundamental feedback, -1 dBm out,
+# charge-pump 2.50 mA, integer-N).  They MUST be re-checked against your on-board
+# reference oscillator and loop filter before use -- the tool does not compute
+# them.  Any register omitted here is programmed as 0x00000000.
+#
+# IMPORTANT: R4 must have the AUXILIARY RF output ENABLED (DB8 = 1).  On the
+# AD9744-FMC-EBZ the ADF4351's main output (RF_OUTA) clocks the AD9744 DAC, but
+# the clock fed back to the FPGA on FMC CLK0_M2C (measured as DAC_CLK_FREQ) is
+# taken from the AUXILIARY output (RF_OUTB).  With DB8 = 0 the DAC is clocked
+# but the FPGA never sees dac_clk (DAC_CLK_FREQ reads 0).  Enabling DB8 drives
+# RF_OUTB so the mezzanine -> FPGA feedback clock is present.  (Verified: R4 =
+# 0x00DC802C -> DAC_CLK_FREQ 0 Hz; R4 = 0x00CC816C /16 -> 210.0 MHz.)
+#
+# To produce values for a different frequency, use the ADI ACE / ADI evaluation
+# software, or a register calculator that implements the ADF4351 register map
+# (INT/FRAC/MOD in R0/R1, PFD and R-counter in R2, band-select clock in R3,
+# RF divider + output power in R4, LD pin mode in R5).
+
+registers:
+  R0: 0x00A80000   # INT=336, FRAC=0, addr 0           (VCO/PFD = 3360/10 MHz)
+  R1: 0x00000011   # MOD=2, PHASE=0, prescaler 4/5, phase-adjust off, addr 1
+  R2: 0x00004E42   # polarity +, charge-pump 2.50 mA (set 7), R-counter 1, addr 2
+  R3: 0x00000643   # band-select clock divider 200 (low mode), addr 3
+  R4: 0x00CC816C   # primary -1 dBm, AUX out ENABLE (DB8), AUX (dac_clk) power +1 unit => -1 dBm (bits[7:6]=01), div 16, fundamental, addr 4
+  R5: 0x00400005   # LD pin = digital lock detect, addr 5

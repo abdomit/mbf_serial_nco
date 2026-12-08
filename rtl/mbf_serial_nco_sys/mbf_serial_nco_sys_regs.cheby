@@ -1,0 +1,54 @@
+memory-map:
+  bus: wb-32-be
+  name: mbf_serial_nco_sys_regs
+  description: mbf_serial_nco system identity register map
+  size: 0x40
+  x-hdl:
+    busgroup: true
+    bus-error: true
+  children:
+    - reg:
+        name: IDENT
+        description: Design identifier
+        width: 32
+        access: ro
+    - reg:
+        name: VERSION
+        description: Design version
+        width: 32
+        access: ro
+    - reg:
+        name: LOOPBACK
+        description: >
+          UART-frame link topology: 0 = external single-wire link on the USER SMA
+          GPIO connectors (default), 1 = internal loopback (uart_frame_tx.tx_o ->
+          uart_frame_rx.rx_i).
+        width: 32
+        access: rw
+        children:
+          - field:
+              name: loopback
+              description: 0 = SMA external link, 1 = internal loopback (reset 0)
+              range: 0
+              preset: 0
+    - reg:
+        name: GIT_REV
+        description: >
+          Short commit SHA (git rev-parse --short HEAD) the bitstream was built
+          from, as an unsigned 32-bit integer (the hex abbreviation interpreted as
+          its value).  A leading '0' digit of the abbreviation is not preserved;
+          the value still identifies the commit.
+        width: 32
+        access: ro
+    - reg:
+        name: GIT_DIRTY
+        description: >
+          Worktree-dirty flag at build time: 1 if the repo had uncommitted changes
+          when the bitstream was built.
+        width: 32
+        access: ro
+        children:
+          - field:
+              name: dirty
+              description: 1 if the worktree had uncommitted changes when the bitstream was built
+              range: 0

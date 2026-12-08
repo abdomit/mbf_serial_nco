@@ -1,0 +1,80 @@
+memory-map:
+  bus: wb-32-be
+  name: link_gen_regs
+  description: mbf_serial_nco signal-generator register map (mode / frequency / amplitude)
+  size: 0x40
+  x-hdl:
+    busgroup: true
+    bus-error: true
+  children:
+    - reg:
+        name: CTRL
+        description: Signal-generator control (mode + enable)
+        width: 32
+        access: rw
+        children:
+          - field:
+              name: en
+              description: Enable the output stream (DC / sine)
+              range: 2
+          - field:
+              name: mode
+              description: 0=manual, 1=DC, 2=sine
+              range: 1-0
+    - reg:
+        name: FREQ
+        description: Sine phase increment (2^32 = one cycle); host-computed from Hz
+        width: 32
+        access: rw
+    - reg:
+        name: AMPL_LO
+        description: Sine amplitude[31:0] (48-bit signed, bit47=sign)
+        width: 32
+        access: rw
+    - reg:
+        name: AMPL_HI
+        description: Sine amplitude[47:32] (48-bit signed, bit47=sign)
+        width: 32
+        access: rw
+    - reg:
+        name: DC_LO
+        description: DC level[31:0] (48-bit signed, bit47=sign)
+        width: 32
+        access: rw
+    - reg:
+        name: DC_HI
+        description: DC level[47:32] (48-bit signed, bit47=sign)
+        width: 32
+        access: rw
+    - reg:
+        name: DATA_LO
+        description: Manual value[31:0] (48-bit signed, bit47=sign)
+        width: 32
+        access: rw
+    - reg:
+        name: DATA_HI
+        description: Manual value[47:32] (48-bit signed, bit47=sign)
+        width: 32
+        access: rw
+    - reg:
+        name: TRIG
+        description: Write 1 to send the manual value (pulse)
+        width: 32
+        access: rw
+        children:
+          - field:
+              name: trig
+              description: Trigger one manual transmission (pulse)
+              range: 0
+              x-hdl:
+                type: autoclear
+    - reg:
+        name: STATUS
+        description: Signal-generator status
+        width: 32
+        access: ro
+        children:
+          - field:
+              name: streaming
+              description: DC / sine output stream is enabled
+              range: 0

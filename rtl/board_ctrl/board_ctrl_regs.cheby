@@ -1,0 +1,30 @@
+memory-map:
+  bus: wb-32-be
+  name: board_ctrl_regs
+  description: On-board control (fan PWM duty + user LED driver + measured clock frequencies)
+  size: 0x40
+  x-hdl:
+    busgroup: true
+    bus-error: true
+  children:
+    - reg:
+        name: FAN_PWM
+        description: Fan PWM duty cycle, 8-bit 0..255 (reset 50%)
+        width: 32
+        access: rw
+        children:
+          - field:
+              name: duty
+              description: Fan PWM duty cycle 0..255; default 0x80 = 50%
+              range: 7-0
+              preset: 0x80
+    - reg:
+        name: CLK_TX_FREQ
+        description: Measured clk_tx frequency vs sys_clk (Hz)
+        width: 32
+        access: ro
+    - reg:
+        name: CLK_RX_FREQ
+        description: Measured clk_rx frequency vs sys_clk (Hz)
+        width: 32
+        access: ro

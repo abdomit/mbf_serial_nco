@@ -1,0 +1,20 @@
+[Unit]
+Description=mbf_serial_nco FPGA register UART->TCP server (port 4000)
+After=local-fs.target systemd-udevd.service
+Requires=systemd-udevd.service
+
+[Service]
+Type=simple
+User=pi
+Group=plugdev
+WorkingDirectory=/home/pi/mbf_serial_nco
+# Runs straight from the repo clone: /home/pi/mbf_serial_nco is a git checkout, and
+# regio_server.py resolves regio_lib.py via its ../common sibling
+# (software/common/regio_lib.py) — no flat copy required.  It opens the UART at
+# startup; Restart=always retries until /dev/mbf_serial_nco_uart appears.
+ExecStart=/home/pi/mbf_serial_nco/software/target/regio_server.py --uart /dev/mbf_serial_nco_uart --port 4000 --verbose
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

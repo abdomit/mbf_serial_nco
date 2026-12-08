@@ -1,0 +1,23 @@
+[Unit]
+Description=mbf_serial_nco FPGA bitstream->openFPGALoader server (port 4001)
+After=local-fs.target systemd-udevd.service
+Requires=systemd-udevd.service
+
+[Service]
+Type=simple
+User=pi
+Group=plugdev
+# Runs straight from the repo clone: fpga_prog_server.sh resolves the helper via
+# its own directory (software/target/fpga_program_helper.sh).  The script already
+# defaults FPGA_LOADER=/home/pi/openFPGALoader/build/openFPGALoader and hardcodes
+# PORT=4001.  BOARD= (empty) selects the legacy KC705 mode:
+#   openFPGALoader -c digilent --fpga-part xc7k325tffg900.
+Environment=FPGA_LOADER=/home/pi/openFPGALoader/build/openFPGALoader
+Environment=BOARD=
+WorkingDirectory=/home/pi/mbf_serial_nco
+ExecStart=/home/pi/mbf_serial_nco/software/target/fpga_prog_server.sh
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

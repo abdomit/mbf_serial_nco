@@ -1,0 +1,13 @@
+# mbf_serial_nco single project configuration (repo root).
+#
+# Flat `key: value` lines (comments start with '#'); consumed by:
+#   - software/host/lib/host_config.py  -> host tools (--host default, link_monitor)
+#   - Makefile / software/host/tools/program_fpga.sh
+#                                        -> hostname (python3 software/host/lib/host_config.py host)
+#   - scripts/gen_board_config.sh       -> rtl/board_config_pkg.vhd (RTL FREQ_RF)
+#
+# Keep the three values in sync with the ADF4351 / DAC mapping the hardware is
+# actually programmed to.  Changing them here is the single source of truth.
+rpi_host: rasp-di-19              # Raspberry Pi hostname (TCP regio_server / fpga_prog)
+freq_rf: 352374000                # full-scale RF frequency of the 48-bit freq code (Hz)
+harmonic_number: 992              # normalized display: full-scale freq -> this value
